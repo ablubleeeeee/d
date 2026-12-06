@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fce4ef">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>flesh roots</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Quicksand:wght@500;600;700&display=swap">
+<style>
+/* Layout: topo com foto e saudação, cartões macios no meio e uma barra marrom flutuante embaixo para trocar de tela. */
+:root {
+  --white: #ffffff;
+  --cream: #fdf6da;
+  --pink-1: #fce4ef;
+  --pink-2: #f7d8db;
+  --pink-3: #f3c4d6;
+  --brown: #634832;
+  --brown-soft: #8e6e59;
+  --brown-light: #c9ab98;
+  --display: "Fredoka", "Varela Round", "Nunito", system-ui, sans-serif;
+  --body: "Quicksand", "Nunito", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--white); color: var(--brown);
+  font-family: var(--body); font-weight: 600; font-size: 16px; line-height: 1.45;
+  padding-block: 16px 110px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, .dchip input:focus-visible + span, #photoIn:focus-visible + * { outline: 3px solid var(--brown); outline-offset: 2px; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 1.5rem; margin: 0; }
+h3 { font-family: var(--display); font-weight: 500; font-size: 1.1rem; margin: 0; letter-spacing: .02em; }
+p { margin: 0; }
+.hint { color: var(--brown-soft); font-size: .88rem; }
+section { display: flex; flex-direction: column; gap: 16px; }
+
+/* topo */
+#head { display: flex; align-items: center; gap: 16px; background: var(--pink-1); border-radius: 36px; padding: 18px; }
+.avatar { width: 84px; height: 84px; flex: none; border-radius: 50%; border: 4px solid var(--white); box-shadow: 0 0 0 3px var(--pink-3); background: var(--pink-2); display: grid; place-items: center; font-family: var(--display); font-size: 2rem; font-weight: 500; overflow: hidden; cursor: pointer; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.who { min-width: 0; flex: 1; }
+.who .date { font-size: .78rem; letter-spacing: .1em; color: var(--brown-soft); }
+.greet { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.who h1 { margin: 0; font-family: var(--display); font-weight: 500; font-size: 1.9rem; line-height: 1.1; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { border-radius: 999px; padding: 2px 12px; font-size: .78rem; letter-spacing: .04em; background: var(--white); }
+.chip.fill { background: var(--pink-3); }
+
+/* cartões */
+.card { background: var(--pink-1); border-radius: 30px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.card.white { background: var(--white); border: 2px solid var(--pink-2); }
+.card.dots { background-color: var(--white); border: 2px solid var(--pink-2); background-image: radial-gradient(var(--pink-3) 1.2px, transparent 1.5px); background-size: 16px 16px; }
+.row { display: flex; align-items: center; gap: 10px; background: var(--white); border: 2px solid var(--pink-2); border-radius: 20px; padding: 10px 12px; min-width: 0; }
+.row .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row .txt small { display: block; color: var(--brown-soft); font-size: .8rem; font-weight: 600; }
+.row.ok { background: var(--cream); }
+.row.pun { background: var(--cream); border-color: var(--brown-light); }
+.list { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.empty { background: var(--white); border-radius: 20px; padding: 14px; text-align: center; color: var(--brown-soft); font-size: .92rem; }
+.card.white .empty { background: var(--pink-1); }
+
+.check { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 3px solid var(--brown-light); background: var(--white); padding: 0; display: grid; place-items: center; }
+.check[aria-checked="true"] { background: var(--brown); border-color: var(--brown); }
+.check[aria-checked="true"]::after { content: ""; width: 7px; height: 13px; border: solid var(--white); border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg); }
+
+.btn { border: 0; border-radius: 999px; background: var(--brown); color: var(--white); padding: 11px 20px; font-family: var(--display); font-weight: 500; letter-spacing: .03em; text-align: center; display: inline-block; }
+.btn:disabled { background: var(--pink-2); color: var(--brown-soft); cursor: not-allowed; }
+.btn.soft { background: var(--pink-3); color: var(--brown); }
+.btn.ghost { background: transparent; color: var(--brown-soft); text-decoration: underline; padding: 6px 8px; font-weight: 500; }
+.btn.small { padding: 6px 14px; font-size: .88rem; }
+
+form { display: flex; flex-direction: column; gap: 10px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; letter-spacing: .04em; min-width: 0; }
+input[type=text], input[type=number], input[type=time] { width: 100%; min-width: 0; border: 2px solid var(--pink-3); border-radius: 18px; background: var(--white); color: var(--brown); font: inherit; padding: 11px 14px; }
+input:disabled { background: var(--pink-1); color: var(--brown-soft); }
+.err { color: var(--brown); background: var(--cream); border: 2px solid var(--brown-light); border-radius: 16px; padding: 10px 14px; font-size: .9rem; }
+.err:empty { display: none; }
+.days { display: flex; flex-wrap: wrap; gap: 6px; }
+.dchip { position: relative; }
+.dchip input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.dchip span { display: block; border: 2px solid var(--pink-3); border-radius: 999px; padding: 4px 12px; font-size: .82rem; background: var(--white); }
+.dchip input:checked + span { background: var(--brown); border-color: var(--brown); color: var(--white); }
+
+.bar { height: 16px; border-radius: 999px; background: var(--white); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--brown); border-radius: 999px; }
+.split { display: flex; justify-content: space-between; gap: 8px; font-size: .85rem; color: var(--brown-soft); }
+.big { font-family: var(--display); font-weight: 500; font-size: 2.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.delta { font-family: var(--display); font-variant-numeric: tabular-nums; }
+
+.draw { border-radius: 30px; padding: 20px 18px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; background: var(--cream); border: 3px dashed var(--pink-3); }
+.draw.pun { border-color: var(--brown-light); }
+.draw .tag { font-family: var(--display); font-size: .82rem; letter-spacing: .16em; text-transform: uppercase; color: var(--brown-soft); }
+.draw strong { font-family: var(--display); font-weight: 500; font-size: 1.4rem; line-height: 1.25; text-wrap: balance; }
+.draw b { font-family: var(--display); font-weight: 500; }
+
+#alert { display: none; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--brown); color: var(--white); border-radius: 26px; padding: 14px; gap: 8px; flex-direction: column; }
+#alert.show { display: flex; }
+#alert .row { background: rgba(255,255,255,.14); border-color: transparent; }
+#alert .check { border-color: var(--white); background: transparent; }
+
+.calhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal .dw { text-align: center; font-size: .72rem; color: var(--brown-soft); padding-bottom: 2px; }
+.cal .d { aspect-ratio: 1 / 1.05; border-radius: 12px; background: var(--white); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 2px; font-size: .85rem; min-width: 0; }
+.cal .d.blank { background: transparent; }
+.cal .d.today { outline: 3px solid var(--brown); outline-offset: -1px; }
+.mk { display: flex; gap: 3px; height: 12px; align-items: center; }
+.dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--brown-soft); }
+.dot.full { background: var(--brown); border-color: var(--brown); }
+.dot.part { background: var(--pink-3); }
+.sq { width: 10px; height: 10px; border-radius: 3px; background: var(--pink-3); border: 2px solid var(--brown); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .8rem; color: var(--brown-soft); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+.photorow { display: flex; align-items: center; gap: 14px; }
+.photorow .avatar { width: 72px; height: 72px; font-size: 1.6rem; }
+
+/* barra de baixo */
+#nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; pointer-events: none; padding-top: 8px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#nav .in { max-width: 480px; margin: 0 auto; background: var(--brown); border-radius: 999px; padding: 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; pointer-events: auto; }
+#nav button { border: 0; background: transparent; color: var(--pink-2); border-radius: 999px; padding: 10px 2px; font-family: var(--display); font-weight: 500; font-size: .8rem; letter-spacing: .02em; min-width: 0; }
+#nav button[aria-selected="true"] { background: var(--pink-3); color: var(--brown); }
+#nav button:focus-visible { outline-color: var(--white); }
+
+#toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 24px); background: var(--white); color: var(--brown); border: 2px solid var(--pink-3); border-radius: 999px; padding: 10px 20px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100% - 32px); text-align: center; z-index: 9; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+
+/* minúsculas, símbolos e tamanhos menores */
+:root { font-size: 13px; }
+body, input, button { text-transform: lowercase; }
+.draw .tag { text-transform: lowercase; }
+body { font-size: 14px; padding-block: 12px 88px; }
+.wrap, section { gap: 12px; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+h3::after { content: " ♡"; color: var(--brown-light); font-size: .9em; }
+#alert h3::after { color: var(--pink-3); }
+.k, .empty::after, h3::after { font-family: "Noto Sans Symbols 2", "Noto Sans Symbols", "Segoe UI Symbol", system-ui, sans-serif; font-weight: 500; }
+.k { display: block; color: var(--brown-soft); font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere; }
+.foot { text-align: center; padding: 6px 0; }
+.sparkle { color: var(--brown-light); letter-spacing: .3em; font-size: .85rem; font-weight: 400; }
+.empty::after { display: block; margin-top: 4px; color: var(--brown-light); }
+#t-inicio .empty::after { content: "૮꒰ྀི ◡ ˶ ◡ ꒱ྀི১"; }
+#t-peso .empty::after { content: "໒꒰ྀི ․ ․⸝⸝⸝ ꒱ა"; }
+#t-med .empty::after { content: "૮˃̵ 'ㅅ' ˂̵"; }
+#t-sort .empty::after { content: "₍^꜆-˕-꜀^₎"; }
+.hint { font-size: .9rem; }
+#head { gap: 12px; padding: 14px; border-radius: 28px; }
+.avatar { width: 64px; height: 64px; font-size: 1.6rem; border-width: 3px; box-shadow: 0 0 0 2px var(--pink-3); }
+.photorow .avatar { width: 56px; height: 56px; }
+.who h1 { font-size: 1.6rem; }
+.who .date { font-size: .85rem; }
+.chip { font-size: .85rem; padding: 1px 10px; }
+.card { padding: 14px; border-radius: 24px; gap: 10px; }
+.row { padding: 8px 10px; border-radius: 16px; gap: 8px; }
+.row .txt small { font-size: .85rem; }
+.empty { padding: 10px; font-size: .95rem; border-radius: 16px; }
+.check { width: 24px; height: 24px; border-width: 2px; }
+.check[aria-checked="true"]::after { width: 5px; height: 10px; border-width: 0 2px 2px 0; }
+.btn { padding: 8px 16px; }
+.btn.small { padding: 4px 12px; font-size: .9rem; }
+.btn.ghost { padding: 4px 6px; }
+input[type=text], input[type=number], input[type=time] { padding: 8px 12px; border-radius: 14px; }
+label.f { font-size: .88rem; }
+.dchip span { padding: 3px 10px; font-size: .88rem; }
+.big { font-size: 1.9rem; }
+.bar { height: 12px; }
+.draw { padding: 14px; border-radius: 24px; }
+.draw strong { font-size: 1.2rem; }
+.cal .d { font-size: .9rem; border-radius: 10px; }
+.legend, .split { font-size: .9rem; }
+#nav button { padding: 8px 2px; font-size: .9rem; }
+#toast { padding: 8px 16px; font-size: .95rem; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+</style>
+</head>
+<body>
+<input type="file" id="photoIn" class="sr" accept="image/*" aria-label="Escolher foto de perfil">
+<div class="wrap">
+  <div id="alert" role="alert"></div>
+  <header id="head"></header>
+  <section id="t-inicio" role="tabpanel"></section>
+  <section id="t-peso" role="tabpanel" hidden></section>
+  <section id="t-med" role="tabpanel" hidden></section>
+  <section id="t-sort" role="tabpanel" hidden></section>
+  <section id="t-eu" role="tabpanel" hidden></section>
+  <p class="k foot sparkle" aria-hidden="true">+ ˚ ⁺ ˖ ✧ ♡ ˚ ⋆ ✦ ˚ · ◦</p>
+</div>
+<nav id="nav" aria-label="Seções"><div class="in" role="tablist">
+  <button role="tab" data-act="tab" data-tab="inicio" aria-selected="true">início</button>
+  <button role="tab" data-act="tab" data-tab="peso" aria-selected="false">peso</button>
+  <button role="tab" data-act="tab" data-tab="med" aria-selected="false">remédio</button>
+  <button role="tab" data-act="tab" data-tab="sort" aria-selected="false">sorteios</button>
+</div></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const KEY = "meu-cantinho-v1";
+  const ICON = "data:image/jpeg;base64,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";
+  const KM_HAPPY = "໒꒰ྀིᵔ ³ ᵔ ꒱ྀིა", KM_SHY = "૮꒰ ›̥̥̥ ⸝⸝ ‹̥̥ ꒱ა♡";
+  try { ["icon", "apple-touch-icon"].forEach(r => { const l = document.createElement("link"); l.rel = r; l.href = ICON; document.head.appendChild(l); }); } catch (e) {}
+  const DOW = ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."];
+  const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const MIN_BMI = 18.5;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pad = n => (n < 10 ? "0" + n : "" + n);
+  const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const parseD = s => { const p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
+  const dmy = s => { const p = s.split("-"); return p[2] + "/" + p[1]; };
+  const kg = n => (Math.round(n * 10) / 10).toFixed(1).replace(".", ",");
+  const num = v => parseFloat(String(v).replace(",", "."));
+  const bmi = (w, h) => w / Math.pow(h / 100, 2);
+  const minGoal = h => Math.ceil(MIN_BMI * Math.pow(h / 100, 2) * 10) / 10;
+  const today = () => ymd(new Date());
+  const toMin = t => { const p = t.split(":"); return +p[0] * 60 + +p[1]; };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  const OLDP = ["Sem redes sociais por 2 horas", "Sem série hoje à noite", "Arrumar uma gaveta ou prateleira", "Sem compras por impulso por 1 semana", "Acordar 30 minutos mais cedo amanhã", "Deixar o celular em outro cômodo por 1 hora"];
+  const NEWP = ["Mais 10 minutos de exercício hoje", "Um dia sem doce", "Uma caminhada extra de 15 minutos", "Um dia sem refrigerante", "Escadas no lugar do elevador por um dia", "Um dia sem fritura", "Um fim de semana sem doce"];
+  const DEFAULT = {
+    me: { name: "", photo: "" }, profile: null, weights: [], meds: [], taken: {}, streak: 0, items: [], nextId: 1, notif: false,
+    rewards: ["Um episódio a mais da série", "Uma tarde de descanso", "Comprar algo pequeno para mim", "Um banho demorado com música", "Escolher o filme da noite", "Um dia sem arrumar nada", "Um passeio sem hora para voltar"],
+    punish: NEWP.slice(), ver: 2
+  };
+  let S;
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+  S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), S || {});
+  if ((S.punish || []).some(t => OLDP.indexOf(t) >= 0)) {
+    S.punish = NEWP.concat((S.punish || []).filter(t => OLDP.indexOf(t) < 0 && NEWP.indexOf(t) < 0));
+    S.ver = 2;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
+  const ui = { tab: S.profile ? "inicio" : "eu", cal: 0, wipe: false };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  let toastTimer;
+  const toast = m => { const el = $("toast"); el.textContent = m + " ♡"; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2800); };
+
+  const lastW = () => S.weights[S.weights.length - 1];
+  const medsOn = ds => { const dow = parseD(ds).getDay(); return S.meds.filter(m => m.days.indexOf(dow) >= 0 && m.created <= ds).sort((a, b) => toMin(a.time) - toMin(b.time)); };
+  const isTaken = (ds, id) => !!(S.taken[ds] && S.taken[ds][id]);
+  function dueMeds() {
+    const n = new Date(), mins = n.getHours() * 60 + n.getMinutes(), ds = today();
+    return medsOn(ds).filter(m => !isTaken(ds, m.id) && mins >= toMin(m.time));
+  }
+
+  /* ---------- topo e aviso ---------- */
+  function renderHead() {
+    const p = S.profile, w = lastW(), name = S.me.name;
+    const pending = S.items.filter(v => !v.done).length;
+    const date = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+    $("head").innerHTML =
+      '<label for="photoIn" class="avatar" title="Trocar foto">' + ('<img src="' + (S.me.photo || ICON) + '" alt="sua foto">') + "</label>" +
+      '<div class="who"><p class="date">' + esc(date) + ' 🎀</p><h1><button class="greet" data-act="tab" data-tab="eu" aria-label="Abrir meu perfil">' + (name ? esc(name) : "meu perfil") + " ›</button></h1>" +
+      '<div class="chips">' + (p && w ? '<span class="chip fill">' + kg(w.kg) + " kg</span>" : "") +
+      '<span class="chip">' + S.streak + (S.streak === 1 ? " semana seguida" : " semanas seguidas") + "</span>" +
+      (pending ? '<span class="chip">' + pending + (pending === 1 ? " sorteio pendente" : " sorteios pendentes") + "</span>" : "") + "</div></div>";
+  }
+  function renderAlert() {
+    const due = dueMeds(), el = $("alert");
+    if (!due.length) { el.classList.remove("show"); el.innerHTML = ""; return; }
+    el.classList.add("show");
+    el.innerHTML = "<h3>hora do remédio</h3>" + due.map(m =>
+      '<div class="row"><button class="check" role="checkbox" aria-checked="false" aria-label="Marcar ' + esc(m.name) + ' como tomado" data-act="take" data-id="' + m.id + '"></button><div class="txt"><strong>' + esc(m.name) + "</strong><small>marcado para " + m.time + "</small></div></div>"
+    ).join("");
+  }
+  const notified = {};
+  function tickNotify() {
+    if (!S.notif) return;
+    try {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const ds = today();
+      dueMeds().forEach(m => {
+        const k = ds + "-" + m.id; if (notified[k]) return; notified[k] = 1;
+        new Notification("hora do remédio ♡", { body: m.name + " · " + m.time });
+      });
+    } catch (e) {}
+  }
+
+  /* ---------- início ---------- */
+  function calHtml() {
+    const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + ui.cal);
+    const y = base.getFullYear(), m = base.getMonth(), first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), now = today();
+    let cells = DOW.map(d => '<div class="dw">' + d.replace(".", "") + "</div>").join("");
+    for (let i = 0; i < first; i++) cells += '<div class="d blank"></div>';
+    for (let d = 1; d <= n; d++) {
+      const ds = y + "-" + pad(m + 1) + "-" + pad(d), sched = medsOn(ds), tk = sched.filter(x => isTaken(ds, x.id)).length;
+      let mk = "";
+      if (sched.length && ds <= now) mk += '<i class="dot ' + (tk === sched.length ? "full" : tk > 0 ? "part" : "") + '"></i>';
+      if (S.weights.some(w => w.date === ds)) mk += '<i class="sq"></i>';
+      cells += '<div class="d' + (ds === now ? " today" : "") + '"><span>' + d + '</span><span class="mk">' + mk + "</span></div>";
+    }
+    return '<div class="card white"><div class="calhead"><button class="btn soft small" data-act="calprev" aria-label="Mês anterior">‹</button><h3>' + MONTHS[m] + " " + y + '</h3><button class="btn soft small" data-act="calnext" aria-label="Próximo mês">›</button></div>' +
+      '<div class="cal">' + cells + "</div>" +
+      '<div class="legend"><span><i class="dot full"></i>remédio em dia</span><span><i class="dot part"></i>parte</span><span><i class="dot"></i>faltou</span><span><i class="sq"></i>pesagem</span></div></div>';
+  }
+  function renderInicio() {
+    const ds = today(), meds = medsOn(ds), w = lastW();
+    let h = '<div class="card"><h3>remédio de hoje</h3>';
+    h += meds.length ? '<ul class="list">' + meds.map(m => {
+      const t = isTaken(ds, m.id);
+      return '<li class="row' + (t ? " ok" : "") + '"><button class="check" role="checkbox" aria-checked="' + t + '" aria-label="Marcar ' + esc(m.name) + '" data-act="take" data-id="' + m.id + '"></button><div class="txt"><strong>' + esc(m.name) + "</strong><small>" + m.time + (t ? " · tomado" : "") + "</small></div></li>";
+    }).join("") + "</ul>" : '<div class="empty">Nenhum remédio para hoje.</div>';
+    h += "</div>";
+    h += '<div class="card"><h3>pesagem</h3>';
+    if (!S.profile) {
+      h += '<div class="empty">Preencha seus dados no perfil para começar.</div><button class="btn" data-act="tab" data-tab="eu">abrir perfil</button>';
+    } else {
+      const next = addDays(w.date, 7), can = ds >= next;
+      h += '<div class="empty">' + (can ? "Hoje é dia de pesar." : "Próxima pesagem em " + dmy(next) + ".") + "</div>";
+      if (can) h += '<button class="btn" data-act="tab" data-tab="peso">pesar agora</button>';
+    }
+    h += "</div>" + calHtml();
+    $("t-inicio").innerHTML = h;
+  }
+
+  /* ---------- peso ---------- */
+  function renderPeso() {
+    const p = S.profile, w = lastW();
+    let h = "";
+    if (!p || !w) {
+      h = '<div class="card"><h3>peso</h3><div class="empty">Preencha seus dados no perfil para começar.</div><button class="btn" data-act="tab" data-tab="eu">abrir perfil</button></div>';
+      $("t-peso").innerHTML = h; return;
+    }
+    const start = S.weights[0].kg, total = Math.max(0.1, start - p.goal);
+    const pct = Math.max(0, Math.min(100, ((start - w.kg) / total) * 100));
+    h += '<div class="card"><h3>caminho até a meta</h3><p class="big">' + kg(w.kg) + ' kg</p><div class="bar" role="img" aria-label="' + Math.round(pct) + '% do caminho"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="split"><span>começo ' + kg(start) + ' kg</span><span>meta ' + kg(p.goal) + " kg</span></div>" +
+      '<p class="hint">' + (w.kg <= p.goal ? "Meta alcançada. Agora é manter." : "Faltam " + kg(w.kg - p.goal) + " kg.") + "</p></div>";
+    const next = addDays(w.date, 7), can = today() >= next;
+    h += '<div class="card white"><h3>pesagem da semana</h3>';
+    h += can
+      ? '<form data-form="checkin"><label class="f">peso de hoje (kg)<input type="text" inputmode="decimal" name="kg" placeholder="ex: ' + kg(w.kg) + '" required></label><button class="btn" type="submit">registrar e sortear</button><p class="err" role="alert"></p></form>'
+      : '<div class="empty">Próxima pesagem em ' + dmy(next) + ".</div>";
+    h += "</div>";
+    if (w.title) {
+      h += '<div class="draw' + (w.draw && w.draw.kind === "p" ? " pun" : "") + '"><span class="tag">' + esc(w.title) + "</span>" +
+        (w.draw ? "<b>" + (w.draw.kind === "p" ? "desafio sorteado" : "recompensa sorteada") + "</b><strong>" + esc(w.draw.t) + '</strong><span class="k">' + (w.draw.kind === "p" ? KM_SHY : KM_HAPPY) + "</span>" : "") +
+        '<p class="hint">' + esc(w.msg) + "</p></div>";
+    }
+    h += '<div class="card white"><h3>histórico</h3><ul class="list">' +
+      S.weights.slice().reverse().map(e => {
+        const d = e.delta == null ? "início" : (e.delta > 0 ? "+" : "") + kg(e.delta).replace("-", "−") + " kg";
+        return '<li class="row"><div class="txt"><strong>' + kg(e.kg) + ' kg</strong><small>' + dmy(e.date) + '</small></div><span class="chip delta' + (e.kind === "win" ? " fill" : "") + '">' + d + "</span></li>";
+      }).join("") + "</ul>" +
+      (S.weights.length > 1 ? '<button class="btn ghost" data-act="undo">desfazer a última pesagem</button>' : "") + "</div>";
+    $("t-peso").innerHTML = h;
+  }
+
+  /* ---------- remédio ---------- */
+  function renderMed() {
+    const days = [0, 1, 2, 3, 4, 5, 6];
+    let perm = "";
+    try { perm = "Notification" in window ? Notification.permission : "no"; } catch (e) { perm = "no"; }
+    const on = S.notif && perm === "granted";
+    let h = '<div class="card"><h3>meus lembretes</h3>';
+    h += S.meds.length ? '<ul class="list">' + S.meds.map(m =>
+      '<li class="row"><div class="txt"><strong>' + esc(m.name) + "</strong><small>" + m.time + " · " + (m.days.length === 7 ? "todos os dias" : m.days.map(d => DOW[d].replace(".", "")).join(", ")) + '</small></div><button class="btn ghost" data-act="delmed" data-id="' + m.id + '" aria-label="Remover ' + esc(m.name) + '">remover</button></li>'
+    ).join("") + "</ul>" : '<div class="empty">Nenhum lembrete ainda.</div>';
+    h += '<button class="btn soft" data-act="notif">' + (on ? "notificações ativas" : "ativar notificações") + "</button></div>";
+    h += '<div class="card white"><h3>novo lembrete</h3><form data-form="med"><div class="fields">' +
+      '<label class="f">nome do remédio<input type="text" name="name" maxlength="40" required></label>' +
+      '<label class="f">horário<input type="time" name="time" value="08:00" required></label></div>' +
+      '<div class="days" role="group" aria-label="Dias">' + days.map(d => '<label class="dchip"><input type="checkbox" name="d" value="' + d + '" checked><span>' + DOW[d].replace(".", "") + "</span></label>").join("") + "</div>" +
+      '<button class="btn" type="submit">adicionar</button><p class="err" role="alert"></p></form></div>';
+    $("t-med").innerHTML = h;
+  }
+
+  /* ---------- sorteios ---------- */
+  function poolCard(k, title, list) {
+    return '<div class="card white"><h3>' + title + '</h3><ul class="list">' + list.map((t, i) =>
+      '<li class="row' + (k === "p" ? " pun" : "") + '"><div class="txt">' + esc(t) + '</div><button class="btn ghost" data-act="delpool" data-k="' + k + '" data-i="' + i + '" aria-label="Remover ' + esc(t) + '">remover</button></li>').join("") + "</ul>" +
+      '<form data-form="pool" data-k="' + k + '"><label class="f">adicionar à lista<input type="text" name="t" maxlength="60" required></label><button class="btn soft" type="submit">adicionar</button></form></div>';
+  }
+  function renderSort() {
+    const pend = S.items.filter(v => !v.done), done = S.items.filter(v => v.done).length;
+    let h = '<div class="card dots"><h3>sorteados para você</h3>' + (pend.length ? '<ul class="list">' + pend.map(v =>
+      '<li class="row' + (v.kind === "p" ? " pun" : "") + '"><div class="txt"><strong>' + esc(v.t) + "</strong><small>" + (v.kind === "p" ? "desafio" : "recompensa") + " · " + dmy(v.date) + '</small></div><button class="btn small" data-act="doneitem" data-id="' + v.id + '">' + (v.kind === "p" ? "cumpri" : "usar") + "</button></li>").join("") + "</ul>"
+      : '<div class="empty">Nada pendente. O sorteio acontece na pesagem da semana.</div>') +
+      (done ? '<p class="hint">' + done + (done === 1 ? " já concluído." : " já concluídos.") + "</p>" : "") + "</div>";
+    h += '<div class="card"><h3>como funciona</h3><ul class="list">' +
+      '<li class="row"><div class="txt"><strong>Perdeu peso</strong><small>sorteia uma recompensa e soma uma semana seguida</small></div></li>' +
+      '<li class="row pun"><div class="txt"><strong>Ganhou 0,3 kg ou mais</strong><small>sorteia um desafio e zera a sequência</small></div></li>' +
+      '<li class="row"><div class="txt"><strong>Ficou parecido</strong><small>nada muda</small></div></li>' +
+      '<li class="row"><div class="txt"><strong>Perdeu rápido demais</strong><small>sem sorteio nessa semana</small></div></li></ul></div>';
+    h += poolCard("r", "lista de recompensas", S.rewards) + poolCard("p", "lista de desafios", S.punish);
+    $("t-sort").innerHTML = h;
+  }
+
+  /* ---------- eu ---------- */
+  function renderEu() {
+    const p = S.profile, w = lastW(), name = S.me.name;
+    let h = '<button class="btn soft small" data-act="tab" data-tab="inicio" style="align-self:flex-start">‹ voltar</button><div class="card"><h3>meu perfil</h3><div class="photorow"><label for="photoIn" class="avatar" title="Trocar foto">' +
+      ('<img src="' + (S.me.photo || ICON) + '" alt="sua foto">') + "</label>" +
+      '<div style="flex:1;min-width:0"><label class="f">meu nome<input type="text" data-me="name" maxlength="20" value="' + esc(name) + '"></label></div></div>' +
+      '<label for="photoIn" class="btn soft" style="cursor:pointer">escolher foto</label></div>';
+    h += '<div class="card white"><h3>meus dados</h3><form data-form="profile"><div class="fields">' +
+      '<label class="f">idade<input type="number" name="age" min="1" max="120" inputmode="numeric" required value="' + (p ? p.age : "") + '"></label>' +
+      '<label class="f">altura (cm)<input type="number" name="height" min="100" max="230" inputmode="numeric" required value="' + (p ? p.height : "") + '"></label>' +
+      '<label class="f">peso atual (kg)<input type="text" name="weight" inputmode="decimal" ' + (p ? 'disabled value="' + kg(w.kg) + '"' : "required") + "></label>" +
+      '<label class="f">peso desejado (kg)<input type="text" name="goal" inputmode="decimal" required value="' + (p ? kg(p.goal) : "") + '"></label></div>' +
+      '<button class="btn" type="submit">salvar dados</button><p class="err" role="alert"></p></form></div>';
+    h += '<button class="btn ghost" data-act="wipe">' + (ui.wipe ? "toque de novo para apagar tudo" : "apagar todos os meus dados") + "</button>";
+    $("t-eu").innerHTML = h;
+  }
+
+  function renderAll() {
+    renderHead(); renderAlert(); renderInicio(); renderPeso(); renderMed(); renderSort(); renderEu();
+    document.querySelectorAll("#nav [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === ui.tab));
+    ["inicio", "peso", "med", "sort", "eu"].forEach(t => { $("t-" + t).hidden = t !== ui.tab; });
+    $("head").hidden = ui.tab !== "inicio";
+  }
+
+  /* ---------- pesagem semanal e sorteio ---------- */
+  function checkin(newKg) {
+    const p = S.profile, prev = lastW();
+    const delta = Math.round((newKg - prev.kg) * 10) / 10;
+    const cap = Math.max(1, prev.kg * 0.01);
+    const e = { date: today(), kg: newKg, delta: delta, kind: "steady", prevStreak: S.streak, itemId: null, draw: null, title: "", msg: "" };
+    const add = (kind, t) => { const it = { id: S.nextId++, kind: kind, t: t, date: e.date, done: false }; S.items.push(it); e.itemId = it.id; e.draw = { kind: kind, t: t }; };
+    if (bmi(newKg, p.height) < MIN_BMI) {
+      e.kind = "low"; e.title = "Peso abaixo da faixa para a sua altura"; e.msg = "Sem sorteio nessa semana.";
+    } else if (prev.kg <= p.goal) {
+      e.kind = "keep"; e.title = "Semana de manutenção"; e.msg = "Você está na meta, então não há sorteio.";
+    } else if (delta < -cap) {
+      e.kind = "fast"; e.title = "Caiu rápido demais"; e.msg = "Sem sorteio nessa semana.";
+    } else if (delta <= -0.1) {
+      e.kind = "win"; S.streak += 1;
+      add("r", S.rewards.length ? pick(S.rewards) : "Um mimo à sua escolha");
+      e.title = "Menos " + kg(-delta) + " kg";
+      e.msg = "Guardado na aba sorteios." + (newKg <= p.goal ? " Você chegou na sua meta!" : "");
+    } else if (delta >= 0.3) {
+      e.kind = "gain"; S.streak = 0;
+      if (S.punish.length) add("p", pick(S.punish));
+      e.title = "Mais " + kg(delta) + " kg";
+      e.msg = "A sequência voltou a zero. Semana que vem tem outra chance.";
+    } else {
+      e.title = "Semana estável"; e.msg = "Quase igual à anterior. Nada muda.";
+    }
+    S.weights.push(e);
+    toast(e.draw ? (e.draw.kind === "p" ? "Desafio sorteado" : "Recompensa sorteada") : e.title);
+  }
+
+  /* ---------- foto ---------- */
+  function setPhoto(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas"), s = 256, m = Math.min(img.width, img.height);
+        c.width = c.height = s;
+        c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+        S.me.photo = c.toDataURL("image/jpeg", 0.85); save(); renderAll(); toast("Foto atualizada");
+      };
+      img.onerror = () => toast("Não consegui abrir essa foto");
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+  $("photoIn").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) setPhoto(f); e.target.value = ""; });
+  document.addEventListener("change", e => {
+    if (e.target.dataset && e.target.dataset.me === "name") { S.me.name = e.target.value.trim().slice(0, 20); save(); renderHead(); }
+  });
+
+  /* ---------- eventos ---------- */
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-act]"); if (!b) return;
+    const act = b.dataset.act, id = +b.dataset.id;
+    if (act !== "wipe") ui.wipe = false;
+    if (act === "tab") { ui.tab = b.dataset.tab; renderAll(); window.scrollTo(0, 0); return; }
+    if (act === "take") { const ds = today(); S.taken[ds] = S.taken[ds] || {}; S.taken[ds][id] = !S.taken[ds][id]; if (S.taken[ds][id]) toast("Remédio marcado como tomado"); }
+    else if (act === "delmed") { S.meds = S.meds.filter(m => m.id !== id); }
+    else if (act === "delpool") { (b.dataset.k === "r" ? S.rewards : S.punish).splice(+b.dataset.i, 1); }
+    else if (act === "doneitem") { const v = S.items.find(x => x.id === id); if (v) { v.done = true; toast(v.kind === "p" ? "Desafio cumprido" : "Aproveite: " + v.t); } }
+    else if (act === "calprev") { ui.cal -= 1; }
+    else if (act === "calnext") { ui.cal += 1; }
+    else if (act === "notif") {
+      try {
+        if (!("Notification" in window)) { toast("Este aparelho não deixa o app enviar notificações"); return; }
+        Notification.requestPermission().then(r => {
+          S.notif = r === "granted"; save(); renderMed();
+          toast(S.notif ? "Notificações ativadas" : "Notificações não permitidas");
+        }).catch(() => toast("Este aparelho não deixa o app enviar notificações"));
+      } catch (e) { toast("Este aparelho não deixa o app enviar notificações"); }
+      return;
+    }
+    else if (act === "undo") {
+      const e = S.weights.length > 1 ? S.weights.pop() : null;
+      if (e) { S.streak = e.prevStreak; if (e.itemId) S.items = S.items.filter(v => v.id !== e.itemId); toast("Pesagem desfeita"); }
+    }
+    else if (act === "wipe") {
+      if (!ui.wipe) { ui.wipe = true; renderEu(); return; }
+      S = JSON.parse(JSON.stringify(DEFAULT)); ui.tab = "eu"; ui.wipe = false; toast("Dados apagados");
+    }
+    save(); renderAll();
+  });
+
+  document.addEventListener("submit", ev => {
+    const f = ev.target, kind = f.dataset.form; if (!kind) return;
+    ev.preventDefault();
+    const err = m => { f.querySelector(".err").textContent = m; };
+    const els = f.elements;
+    if (kind === "profile") {
+      const age = parseInt(els.age.value, 10), h = num(els.height.value), goal = num(els.goal.value);
+      const w = S.profile ? lastW().kg : num(els.weight.value);
+      if (!(age >= 18)) return err("Este app é só para maiores de 18 anos.");
+      if (!(h >= 120 && h <= 230)) return err("Confira a altura, em centímetros.");
+      if (!(w >= 30 && w <= 300)) return err("Confira o peso atual, em quilos.");
+      if (!(goal >= 30 && goal <= 300)) return err("Confira o peso desejado, em quilos.");
+      if (bmi(w, h) < MIN_BMI) return err("Seu peso atual já está abaixo da faixa saudável para a sua altura, então não dá para definir uma meta de perda.");
+      if (goal < minGoal(h)) return err("Para a sua altura, o menor peso desejado aqui é " + kg(minGoal(h)) + " kg.");
+      if (goal >= w && !S.profile) return err("O peso desejado precisa ser menor que o peso atual.");
+      const first = !S.profile;
+      S.profile = { age: age, height: h, goal: goal };
+      if (first) { S.weights = [{ date: today(), kg: w, delta: null, kind: "start", title: "", msg: "" }]; ui.tab = "inicio"; }
+      toast("Dados salvos");
+    } else if (kind === "checkin") {
+      const v = num(els.kg.value), prev = lastW().kg;
+      if (!(v >= 30 && v <= 300)) return err("Confira o valor, em quilos.");
+      if (Math.abs(v - prev) > 10) return err("A diferença para a semana passada é grande demais. Confira o valor.");
+      checkin(v);
+    } else if (kind === "med") {
+      const days = Array.prototype.slice.call(f.querySelectorAll('input[name="d"]:checked')).map(i => +i.value);
+      const name = els.name.value.trim();
+      if (!name) return err("Digite o nome do remédio.");
+      if (!days.length) return err("Escolha pelo menos um dia.");
+      S.meds.push({ id: S.nextId++, name: name, time: els.time.value, days: days, created: today() });
+      toast("Lembrete criado");
+    } else if (kind === "pool") {
+      const t = els.t.value.trim(); if (!t) return;
+      (f.dataset.k === "r" ? S.rewards : S.punish).push(t);
+    }
+    save(); renderAll();
+  });
+
+  function tick() { renderAlert(); tickNotify(); }
+  setInterval(tick, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); renderInicio(); } });
+  renderAll(); tickNotify();
+})();
+</script>
+</body>
+</html>
