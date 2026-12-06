@@ -266,8 +266,8 @@ label.f { font-size: .88rem; }
     const date = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     $("head").innerHTML =
       '<label for="photoIn" class="avatar" title="Trocar foto">' + ('<img src="' + (S.me.photo || ICON) + '" alt="sua foto">') + "</label>" +
-      '<div class="who"><p class="date">' + esc(date) + ' 🎀</p><h1><button class="greet" data-act="tab" data-tab="eu" aria-label="Abrir meu perfil">' + (name ? esc(name) : "meu perfil") + " ›</button></h1>" +
-      '<div class="chips">' + (p && w ? '<span class="chip fill">' + kg(w.kg) + " kg</span>" : "") +
+      '<div class="who"><p class="date">' + esc(date) + ' �</p><h1><button class="greet" data-act="tab" data-tab="eu" aria-label="Abrir meu perfil">' + (name ? esc(name) : "meu perfil") + " ›</button></h1>" +
+      '<div class="chips">' + (p && w ? '<span class="chip fill">' + kg(w.kg) + " kg</span>" + '<span class="chip fill">imc ' + kg(bmi(w.kg, p.height)) + "</span>" : "") +
       '<span class="chip">' + S.streak + (S.streak === 1 ? " semana seguida" : " semanas seguidas") + "</span>" +
       (pending ? '<span class="chip">' + pending + (pending === 1 ? " sorteio pendente" : " sorteios pendentes") + "</span>" : "") + "</div></div>";
   }
